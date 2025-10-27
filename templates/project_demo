@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heart Disease Prediction Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            background: white;
+            padding: 20px 40px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            color: #e63946;
+            font-size: 2.5em;
+        }
+        
+        .logo {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .logo-box {
+            width: 80px;
+            height: 60px;
+            background: #ddd;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7em;
+            color: #666;
+            font-weight: bold;
+        }
+        
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .panel {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        
+        .panel-title {
+            font-size: 1.8em;
+            color: #2b2d42;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #e63946;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .icon {
+            width: 35px;
+            height: 35px;
+            background: #e63946;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-group label {
+            display: block;
+            color: #555;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+        
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+        
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: #e63946;
+        }
+        
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .predict-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #e63946 0%, #c1121f 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: transform 0.2s;
+        }
+        
+        .predict-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(230, 57, 70, 0.4);
+        }
+        
+        .result-card {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        .result-card.low-risk {
+            background: linear-gradient(135deg, #06d6a0 0%, #00ba88 100%);
+        }
+        
+        .result-card h2 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+        
+        .result-card .percentage {
+            font-size: 4em;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        
+        .result-card p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+        
+        .metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .metric-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border-left: 4px solid #e63946;
+        }
+        
+        .metric-box .label {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+        
+        .metric-box .value {
+            color: #2b2d42;
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+        
+        .features-list {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .features-list h3 {
+            color: #2b2d42;
+            margin-bottom: 15px;
+        }
+        
+        .feature-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .feature-item:last-child {
+            border-bottom: none;
+        }
+        
+        .feature-bar {
+            width: 60%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+        
+        .feature-fill {
+            height: 100%;
+            background: #e63946;
+            transition: width 0.5s;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Project Demo</h1>
+        <div class="logo">
+            <div class="logo-box">MOET</div>
+            <div class="logo-box">NIA</div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <!-- Input Panel -->
+        <div class="panel">
+            <div class="panel-title">
+                <div class="icon">1</div>
+                Patient Data Input
+            </div>
+            
+            <div class="input-row">
+                <div class="input-group">
+                    <label>Age</label>
+                    <input type="number" value="58" id="age">
+                </div>
+                <div class="input-group">
+                    <label>Gender</label>
+                    <select id="gender">
+                        <option>Male</option>
+                        <option>Female</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="input-row">
+                <div class="input-group">
+                    <label>Chest Pain Type</label>
+                    <select id="chestPain">
+                        <option>Typical Angina</option>
+                        <option>Atypical Angina</option>
+                        <option>Non-Anginal</option>
+                        <option>Asymptomatic</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Resting BP (mm Hg)</label>
+                    <input type="number" value="142" id="bp">
+                </div>
+            </div>
+            
+            <div class="input-row">
+                <div class="input-group">
+                    <label>Cholesterol (mg/dl)</label>
+                    <input type="number" value="245" id="chol">
+                </div>
+                <div class="input-group">
+                    <label>Fasting Blood Sugar</label>
+                    <select id="fbs">
+                        <option>< 120 mg/dl</option>
+                        <option>> 120 mg/dl</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="input-row">
+                <div class="input-group">
+                    <label>Max Heart Rate</label>
+                    <input type="number" value="152" id="heartRate">
+                </div>
+                <div class="input-group">
+                    <label>Exercise Induced Angina</label>
+                    <select id="angina">
+                        <option>Yes</option>
+                        <option>No</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label>ST Depression</label>
+                <input type="number" step="0.1" value="1.8" id="depression">
+            </div>
+            
+            <button class="predict-btn" onclick="predict()">🔍 Predict Heart Disease Risk</button>
+        </div>
+        
+        <!-- Output Panel -->
+        <div class="panel">
+            <div class="panel-title">
+                <div class="icon">2</div>
+                Prediction Results
+            </div>
+            
+            <div class="result-card" id="resultCard">
+                <h2>High Risk Detected</h2>
+                <div class="percentage">78%</div>
+                <p>Patient shows significant indicators of heart disease</p>
+            </div>
+            
+            <div class="metrics">
+                <div class="metric-box">
+                    <div class="label">Model Accuracy</div>
+                    <div class="value">92.4%</div>
+                </div>
+                <div class="metric-box">
+                    <div class="label">Confidence</div>
+                    <div class="value">87%</div>
+                </div>
+            </div>
+            
+            <div class="features-list">
+                <h3>Key Contributing Factors</h3>
+                <div class="feature-item">
+                    <span>Age (58 years)</span>
+                    <div class="feature-bar">
+                        <div class="feature-fill" style="width: 75%"></div>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <span>High Cholesterol (245 mg/dl)</span>
+                    <div class="feature-bar">
+                        <div class="feature-fill" style="width: 85%"></div>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <span>Elevated BP (142 mm Hg)</span>
+                    <div class="feature-bar">
+                        <div class="feature-fill" style="width: 70%"></div>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <span>ST Depression (1.8)</span>
+                    <div class="feature-bar">
+                        <div class="feature-fill" style="width: 90%"></div>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <span>Exercise Angina (Yes)</span>
+                    <div class="feature-bar">
+                        <div class="feature-fill" style="width: 80%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function predict() {
+            const age = parseInt(document.getElementById('age').value);
+            const bp = parseInt(document.getElementById('bp').value);
+            const chol = parseInt(document.getElementById('chol').value);
+            const heartRate = parseInt(document.getElementById('heartRate').value);
+            const depression = parseFloat(document.getElementById('depression').value);
+            
+            // Simple risk calculation for demo
+            let riskScore = 0;
+            if (age > 50) riskScore += 20;
+            if (bp > 140) riskScore += 15;
+            if (chol > 240) riskScore += 20;
+            if (heartRate > 150) riskScore += 10;
+            if (depression > 1.5) riskScore += 25;
+            if (document.getElementById('angina').value === 'Yes') riskScore += 10;
+            
+            const resultCard = document.getElementById('resultCard');
+            
+            if (riskScore > 60) {
+                resultCard.className = 'result-card';
+                resultCard.innerHTML = `
+                    <h2>High Risk Detected</h2>
+                    <div class="percentage">${riskScore}%</div>
+                    <p>Patient shows significant indicators of heart disease</p>
+                `;
+            } else {
+                resultCard.className = 'result-card low-risk';
+                resultCard.innerHTML = `
+                    <h2>Low Risk</h2>
+                    <div class="percentage">${riskScore}%</div>
+                    <p>Patient shows minimal risk factors for heart disease</p>
+                `;
+            }
+            
+            // Animate the feature bars
+            const fills = document.querySelectorAll('.feature-fill');
+            fills.forEach(fill => {
+                const width = fill.style.width;
+                fill.style.width = '0';
+                setTimeout(() => fill.style.width = width, 100);
+            });
+        }
+    </script>
+</body>
+</html>
